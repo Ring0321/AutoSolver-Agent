@@ -16,6 +16,15 @@ sys.path.insert(0, PROJECT_ROOT)
 
 from core.solution import Solution
 from loader.data_loader import DataLoader
+from solvers.greedy_solver import GreedySolver
+from evaluation.evaluator import Evaluator
+
+
+# 注册可用的 Solver
+SOLVERS = {
+    "greedy": lambda tl: GreedySolver(time_limit=tl),
+    # Phase 3+: "ilp", "hungarian", "heuristic", "local_search", "agent"
+}
 
 
 def parse_args():
@@ -28,7 +37,8 @@ def parse_args():
     )
     parser.add_argument(
         "--solver", type=str, default="greedy",
-        help="求解器 (greedy/ilp/hungarian/heuristic/local_search/agent)"
+        choices=list(SOLVERS.keys()),
+        help="求解器 (greedy)"
     )
     parser.add_argument(
         "--time-limit", type=float, default=10.0,
@@ -70,27 +80,42 @@ def main():
     score_matrix = load_data(args.data)
     print(f"    {score_matrix}")
 
-    # 选择求解器
+    # 创建 Solver
     print(f"\n[2] 求解器: {args.solver}")
     print(f"    时间限制: {args.time_limit}s")
 
-    start_time = time.time()
+    solver = SOLVERS[args.solver](args.time_limit)
 
-    # Phase 2+ 将在这里集成具体 Solver
-    # 目前只输出数据信息
-    if args.solver == "greedy":
-        print("\n    [提示] Greedy Solver 将在 Phase 2 实现")
-        print(f"    数据已就绪: {score_matrix.n_tasks} 任务 × {score_matrix.n_riders} 骑手")
-        stats = score_matrix.get_score_stats()
-        print(f"    分数范围: [{stats['min']:.1f}, {stats['max']:.1f}]")
-        print(f"    分数均值: {stats['mean']:.1f} ± {stats['std']:.1f}")
-        print(f"    稀疏度:   {score_matrix.get_sparsity():.1%}")
-    else:
-        print(f"\n    [提示] {args.solver} Solver 将在后续阶段实现")
+    # 求解
+    print("\n[3] 求解中...")
+    solution = solver.solve(score_matrix)
 
-    elapsed = time.time() - start_time
-    print(f"\n[3] 耗时: {elapsed:.3f}s")
-    print("=" * 60)
+    # 约束检查
+    valid, violations = Evaluator.check_constraints(solution, score_matrix)
+
+    # 输出结果
+    print(f"\n{solution.get_summary()}")
+    print(f"\n约束检查: {'[PASS] 通过' if valid else '[FAIL] 失败'}")
+    if violations:
+        for v in violations:
+            print(f"  - {v}")
+
+    # 保存结果
+    if args.output:
+        os.makedirs(os.path.dirname(args.output) or ".", exist_ok=True)
+        with open(args.output, 'w', encoding='utf-8') as f:
+            json.dump(solution.to_dict(), f, ensure_ascii=False, indent=2)
+        print(f"\n结果已保存: {args.output}")
+
+    # 详细模式：显示每个分配
+    if args.verbose:
+        print("\n--- 分配详情 ---")
+        for a in solution.assignments:
+            print(f"  {a}")
+        if solution.unassigned_tasks:
+            print(f"\n未分配任务: {solution.unassigned_tasks}")
+
+    print("\n" + "=" * 60)
 
 
 if __name__ == "__main__":
