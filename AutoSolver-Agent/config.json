@@ -1,0 +1,40 @@
+{
+  "time_limit": 10.0,
+  "safety_margin": 1.0,
+  "default_rider_capacity": 5,
+  "scoring": {
+    "primary": "max_assignments",
+    "secondary": "min_total_score"
+  },
+  "solver_order": [
+    "greedy",
+    "hungarian",
+    "ilp",
+    "heuristic",
+    "local_search"
+  ],
+  "greedy": {
+    "sort_by": "score_asc"
+  },
+  "ilp": {
+    "max_scale": 200,
+    "time_limit": 5.0
+  },
+  "heuristic": {
+    "initial_temperature": 1000.0,
+    "cooling_rate": 0.95,
+    "min_temperature": 1.0
+  },
+  "local_search": {
+    "max_no_improve": 100
+  },
+  "llm": {
+    "max_scale": 10,
+    "enabled": false
+  },
+  "mock": {
+    "small": {"tasks": 20, "riders": 5},
+    "medium": {"tasks": 100, "riders": 20},
+    "large": {"tasks": 500, "riders": 50}
+  }
+}
