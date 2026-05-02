@@ -20,14 +20,19 @@ from solvers.greedy_solver import GreedySolver
 from solvers.ilp_solver import ILPSolver
 from solvers.hungarian_solver import HungarianSolver
 from evaluation.evaluator import Evaluator
+from agent.auto_solver import AutoSolverAgent
 
 
 # 注册可用的 Solver
+def _make_agent(tl):
+    agent = AutoSolverAgent(time_limit=tl)
+    return type('AgentWrapper', (), {'solve': lambda self, sm, init=None: agent.solve(sm), 'agent': agent})()
+
 SOLVERS = {
     "greedy": lambda tl: GreedySolver(time_limit=tl),
     "ilp": lambda tl: ILPSolver(time_limit=tl),
     "hungarian": lambda tl: HungarianSolver(time_limit=tl),
-    # Phase 4+: "heuristic", "local_search", "agent"
+    "agent": lambda tl: _make_agent(tl),
 }
 
 
