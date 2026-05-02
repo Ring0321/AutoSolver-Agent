@@ -19,6 +19,8 @@ from loader.data_loader import DataLoader
 from solvers.greedy_solver import GreedySolver
 from solvers.ilp_solver import ILPSolver
 from solvers.hungarian_solver import HungarianSolver
+from solvers.heuristic_solver import HeuristicSolver
+from solvers.local_search_solver import LocalSearchSolver
 from evaluation.evaluator import Evaluator
 from agent.auto_solver import AutoSolverAgent
 
@@ -32,6 +34,8 @@ SOLVERS = {
     "greedy": lambda tl: GreedySolver(time_limit=tl),
     "ilp": lambda tl: ILPSolver(time_limit=tl),
     "hungarian": lambda tl: HungarianSolver(time_limit=tl),
+    "heuristic": lambda tl: HeuristicSolver(time_limit=tl),
+    "local_search": lambda tl: LocalSearchSolver(time_limit=tl),
     "agent": lambda tl: _make_agent(tl),
 }
 

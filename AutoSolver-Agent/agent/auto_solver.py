@@ -18,6 +18,8 @@ from solvers.base_solver import BaseSolver
 from solvers.greedy_solver import GreedySolver
 from solvers.ilp_solver import ILPSolver
 from solvers.hungarian_solver import HungarianSolver
+from solvers.heuristic_solver import HeuristicSolver
+from solvers.local_search_solver import LocalSearchSolver
 from evaluation.evaluator import Evaluator
 from agent.analyzer import ProblemAnalyzer, ProblemFeatures
 
@@ -66,18 +68,23 @@ class AutoSolverAgent:
         strategies.append(GreedySolver(time_limit=self._remaining()))
 
         if features.scale == "small":
-            # 小规模：ILP 精确求解 + Hungarian
+            # 小规模：ILP 精确求解 + Hungarian + 局部优化
             strategies.append(ILPSolver(time_limit=self._remaining()))
             strategies.append(HungarianSolver(time_limit=self._remaining()))
+            strategies.append(LocalSearchSolver(time_limit=self._remaining()))
 
         elif features.scale == "medium":
-            # 中规模：Hungarian 优先（快），ILP 限时尝试
+            # 中规模：Hungarian + ILP + SA + LocalSearch
             strategies.append(HungarianSolver(time_limit=self._remaining()))
             strategies.append(ILPSolver(time_limit=min(5.0, self._remaining())))
+            strategies.append(HeuristicSolver(time_limit=self._remaining()))
+            strategies.append(LocalSearchSolver(time_limit=self._remaining()))
 
         else:
-            # 大规模：Hungarian（可扩展），跳过 ILP
+            # 大规模：Hungarian + SA + LocalSearch（跳过 ILP）
             strategies.append(HungarianSolver(time_limit=self._remaining()))
+            strategies.append(HeuristicSolver(time_limit=self._remaining()))
+            strategies.append(LocalSearchSolver(time_limit=self._remaining()))
 
         return strategies
 
