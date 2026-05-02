@@ -17,13 +17,17 @@ sys.path.insert(0, PROJECT_ROOT)
 from core.solution import Solution
 from loader.data_loader import DataLoader
 from solvers.greedy_solver import GreedySolver
+from solvers.ilp_solver import ILPSolver
+from solvers.hungarian_solver import HungarianSolver
 from evaluation.evaluator import Evaluator
 
 
 # 注册可用的 Solver
 SOLVERS = {
     "greedy": lambda tl: GreedySolver(time_limit=tl),
-    # Phase 3+: "ilp", "hungarian", "heuristic", "local_search", "agent"
+    "ilp": lambda tl: ILPSolver(time_limit=tl),
+    "hungarian": lambda tl: HungarianSolver(time_limit=tl),
+    # Phase 4+: "heuristic", "local_search", "agent"
 }
 
 
