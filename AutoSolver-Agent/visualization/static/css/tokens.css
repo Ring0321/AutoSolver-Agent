@@ -1,0 +1,123 @@
+/* ═══════════════════════════════════════════════════
+   Design Tokens — AutoSolver Agent
+   "Solar Warmth" — Honey / Amber / Stone
+   Warm cream-yellow gradient with golden accents
+   ═══════════════════════════════════════════════════ */
+
+:root {
+  /* ─── Primary: Honey / Amber ─── */
+  --honey-50:  #FFFDF5;
+  --honey-100: #FFF9E6;
+  --honey-200: #FFF0C2;
+  --honey-300: #FFE49A;
+  --honey-400: #FFD466;
+  --honey-500: #F5B731;
+  --honey-600: #D99A15;
+  --honey-700: #B37D0F;
+  --honey-800: #8C610C;
+  --honey-900: #6B4A0A;
+
+  /* ─── Accent: Deep Gold ─── */
+  --gold-400: #E5A82D;
+  --gold-500: #C98E18;
+  --gold-600: #A67610;
+
+  /* ─── Semantic Colors ─── */
+  --emerald-400: #34D399;
+  --emerald-500: #10B981;
+  --emerald-600: #059669;
+
+  --sky-400: #38BDF8;
+  --sky-500: #0EA5E9;
+
+  --rose-400: #FB7185;
+  --rose-500: #F43F5E;
+
+  --violet-400: #A78BFA;
+  --violet-500: #8B5CF6;
+
+  /* ─── Stone Neutrals (warm grays) ─── */
+  --stone-50:  #FAFAF9;
+  --stone-100: #F5F5F4;
+  --stone-200: #E7E5E4;
+  --stone-300: #D6D3D1;
+  --stone-400: #A8A29E;
+  --stone-500: #78716C;
+  --stone-600: #57534E;
+  --stone-700: #44403C;
+  --stone-800: #292524;
+  --stone-900: #1C1917;
+  --stone-950: #0C0A09;
+
+  /* ─── Semantic Aliases ─── */
+  --bg-primary:   #FFFCF4;
+  --bg-secondary: #FFF8E8;
+  --bg-card:      rgba(255, 252, 244, 0.85);
+  --bg-card-hover: rgba(255, 249, 230, 0.95);
+
+  --text-primary:   var(--stone-900);
+  --text-secondary: var(--stone-600);
+  --text-muted:     var(--stone-400);
+
+  --border-primary:   rgba(212, 167, 63, 0.18);
+  --border-secondary: rgba(212, 167, 63, 0.08);
+
+  --accent: var(--honey-500);
+  --accent-hover: var(--honey-600);
+  --success: var(--emerald-500);
+  --warning: var(--honey-600);
+  --danger: var(--rose-500);
+
+  /* ─── Typography ─── */
+  --font-display: 'Playfair Display', 'Noto Serif SC', Georgia, serif;
+  --font-sans: 'DM Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  --text-xs:   0.75rem;
+  --text-sm:   0.875rem;
+  --text-base: 1rem;
+  --text-lg:   1.125rem;
+  --text-xl:   1.25rem;
+  --text-2xl:  1.5rem;
+  --text-3xl:  1.875rem;
+  --text-4xl:  2.25rem;
+  --text-5xl:  3rem;
+  --text-6xl:  3.75rem;
+
+  /* ─── Spacing ─── */
+  --space-1:  0.25rem;
+  --space-2:  0.5rem;
+  --space-3:  0.75rem;
+  --space-4:  1rem;
+  --space-5:  1.25rem;
+  --space-6:  1.5rem;
+  --space-7:  1.75rem;
+  --space-8:  2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* ─── Radii ─── */
+  --radius-sm:  6px;
+  --radius-md:  10px;
+  --radius-lg:  14px;
+  --radius-xl:  20px;
+  --radius-2xl: 28px;
+  --radius-full: 9999px;
+
+  /* ─── Shadows (warm tinted) ─── */
+  --shadow-sm:  0 1px 3px rgba(140,97,12,0.06);
+  --shadow-md:  0 4px 14px rgba(140,97,12,0.08);
+  --shadow-lg:  0 12px 32px rgba(140,97,12,0.10);
+  --shadow-xl:  0 20px 48px rgba(140,97,12,0.12);
+  --shadow-glow-honey:   0 0 24px rgba(245,183,49,0.2);
+  --shadow-glow-emerald: 0 0 20px rgba(16,185,129,0.2);
+
+  /* ─── Transitions ─── */
+  --ease-out:  cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 300ms;
+  --duration-slow: 500ms;
+}

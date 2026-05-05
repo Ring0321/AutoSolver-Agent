@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoSolver Agent — 求解分析报告</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #09090B; --bg2: #18181B; --bg3: #27272A;
+      --text: #FAFAFA; --text2: #A1A1AA; --text3: #71717A;
+      --indigo: #6366F1; --emerald: #10B981; --amber: #F59E0B; --red: #EF4444;
+      --border: #3F3F46;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text);
+      line-height: 1.7; padding: 40px; max-width: 1100px; margin: 0 auto;
+    }
+
+    /* Print styles */
+    @media print {
+      body { background: #fff; color: #111; padding: 20px; }
+      .no-print { display: none !important; }
+      .report-section { break-inside: avoid; page-break-inside: avoid; }
+      .quality-badge { color: #111 !important; }
+    }
+
+    /* Header */
+    .report-header {
+      text-align: center; padding: 48px 0 32px; margin-bottom: 40px;
+      border-bottom: 2px solid var(--border);
+    }
+    .report-logo { font-size: 14px; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--indigo); margin-bottom: 12px; }
+    .report-title { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.03em;
+      margin-bottom: 8px; }
+    .report-subtitle { font-size: 1rem; color: var(--text2); }
+    .report-meta { margin-top: 20px; display: flex; justify-content: center;
+      gap: 32px; font-size: 0.85rem; color: var(--text3); }
+    .report-meta span { display: flex; align-items: center; gap: 6px; }
+
+    /* Sections */
+    .report-section { margin-bottom: 40px; }
+    .section-title {
+      font-size: 1.25rem; font-weight: 700; margin-bottom: 16px;
+      padding-left: 14px; border-left: 3px solid var(--indigo);
+    }
+
+    /* Quality Badge */
+    .quality-section { text-align: center; margin: 32px 0; }
+    .quality-badge {
+      display: inline-flex; align-items: center; gap: 12px;
+      font-size: 4rem; font-weight: 800; padding: 20px 48px;
+      border-radius: 20px; border: 2px solid;
+    }
+    .quality-badge.grade-A { color: var(--emerald); border-color: var(--emerald);
+      background: rgba(16,185,129,0.08); }
+    .quality-badge.grade-B { color: var(--indigo); border-color: var(--indigo);
+      background: rgba(99,102,241,0.08); }
+    .quality-badge.grade-C { color: var(--amber); border-color: var(--amber);
+      background: rgba(245,158,11,0.08); }
+    .quality-badge.grade-D { color: var(--red); border-color: var(--red);
+      background: rgba(239,68,68,0.08); }
+    .quality-sub { font-size: 1rem; font-weight: 400; }
+    .quality-metrics {
+      display: flex; justify-content: center; gap: 40px;
+      margin-top: 20px; font-size: 0.9rem; color: var(--text2);
+    }
+    .qm-item { text-align: center; }
+    .qm-value { font-size: 1.5rem; font-weight: 700; color: var(--text); }
+
+    /* Metrics grid */
+    .metrics-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+      margin-bottom: 24px;
+    }
+    .m-card {
+      background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px;
+    }
+    .m-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--text3); margin-bottom: 6px; }
+    .m-value { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; }
+    .m-sub { font-size: 0.8rem; color: var(--text2); margin-top: 4px; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th { text-align: left; padding: 10px 14px; font-size: 0.75rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--text3);
+      border-bottom: 2px solid var(--border); }
+    td { padding: 10px 14px; border-bottom: 1px solid var(--bg3); color: var(--text2); }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .cell-best { color: var(--emerald); font-weight: 700; }
+    .cell-warm { color: var(--amber); }
+
+    /* Chart container */
+    .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+    .chart-box {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px;
+    }
+    .chart-label { font-size: 0.8rem; font-weight: 600; color: var(--text3);
+      text-transform: uppercase; margin-bottom: 12px; }
+
+    /* Constraint check */
+    .constraint-pass { color: var(--emerald); font-weight: 700; }
+    .constraint-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 16px; background: var(--bg2); border-radius: 8px;
+      margin-bottom: 8px; font-size: 0.9rem;
+    }
+    .check-icon { font-size: 1.2rem; }
+
+    /* Pipeline */
+    .pipeline-row { display: flex; gap: 0; align-items: stretch; overflow-x: auto; }
+    .p-node {
+      flex: 1; min-width: 120px; background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px; text-align: center;
+    }
+    .p-node.best { border-color: var(--emerald); }
+    .p-arrow { display: flex; align-items: center; justify-content: center;
+      min-width: 28px; color: var(--text3); }
+    .p-name { font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+      color: var(--text3); }
+    .p-score { font-size: 1.3rem; font-weight: 800; margin: 6px 0; }
+    .p-tag { font-size: 0.65rem; font-weight: 600; padding: 2px 8px;
+      border-radius: 99px; display: inline-block; }
+    .p-tag.best-tag { background: rgba(16,185,129,0.15); color: var(--emerald); }
+    .p-tag.warm-tag { background: rgba(245,158,11,0.15); color: var(--amber); }
+
+    /* Log */
+    .log-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 20px; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
+      color: var(--text3); white-space: pre-wrap; line-height: 1.8;
+    }
+
+    /* Footer */
+    .report-footer {
+      text-align: center; padding: 32px 0; color: var(--text3);
+      font-size: 0.8rem; border-top: 1px solid var(--border); margin-top: 40px;
+    }
+
+    /* Buttons */
+    .btn-bar { display: flex; gap: 12px; justify-content: center; margin: 32px 0; }
+    .btn {
+      padding: 10px 28px; font-family: inherit; font-weight: 600; font-size: 0.9rem;
+      border: none; border-radius: 8px; cursor: pointer;
+    }
+    .btn-primary { background: var(--indigo); color: #fff; }
+    .btn-secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
+    .btn:hover { opacity: 0.85; }
+
+    .loading { text-align: center; padding: 80px 0; color: var(--text2); }
+    .spin { display: inline-block; width: 28px; height: 28px; border: 3px solid var(--bg3);
+      border-top-color: var(--indigo); border-radius: 50%;
+      animation: spin 0.6s linear infinite; margin-bottom: 12px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<div id="loading" class="loading">
+  <div class="spin"></div>
+  <p>加载报告数据 Loading report data...</p>
+</div>
+
+<div id="report" style="display:none;">
+
+  <!-- Header -->
+  <header class="report-header">
+    <div class="report-logo">AutoSolver Agent · Analysis Report</div>
+    <h1 class="report-title" id="rpt-title">求解分析报告</h1>
+    <p class="report-subtitle" id="rpt-subtitle"></p>
+    <div class="report-meta">
+      <span>📅 <span id="rpt-date"></span></span>
+      <span>⏱️ <span id="rpt-time"></span></span>
+      <span>🧮 <span id="rpt-scale"></span></span>
+    </div>
+  </header>
+
+  <!-- Buttons -->
+  <div class="btn-bar no-print">
+    <button class="btn btn-primary" onclick="window.print()">🖨️ 打印 / 导出 PDF</button>
+    <button class="btn btn-secondary" onclick="location.href='/'">← 返回仪表盘</button>
+  </div>
+
+  <!-- Quality Grade -->
+  <div class="report-section quality-section" id="quality-section"></div>
+
+  <!-- Metrics -->
+  <div class="report-section">
+    <h2 class="section-title">核心指标 Key Metrics</h2>
+    <div class="metrics-row" id="metrics-row"></div>
+  </div>
+
+  <!-- Constraint Check -->
+  <div class="report-section">
+    <h2 class="section-title">约束验证 Constraint Verification</h2>
+    <div id="constraints"></div>
+  </div>
+
+  <!-- Pipeline -->
+  <div class="report-section" id="pipeline-section" style="display:none;">
+    <h2 class="section-title">策略管线 Solver Pipeline</h2>
+    <div class="pipeline-row" id="pipeline-row"></div>
+  </div>
+
+  <!-- Charts -->
+  <div class="report-section" id="charts-section" style="display:none;">
+    <h2 class="section-title">策略分析图表 Strategy Charts</h2>
+    <div class="chart-row">
+      <div class="chart-box">
+        <div class="chart-label">分数对比 Score Comparison</div>
+        <div style="height:240px;"><canvas id="chart-bar"></canvas></div>
+      </div>
+      <div class="chart-box">
+        <div class="chart-label">多维评估 Radar Evaluation</div>
+        <div style="height:240px;"><canvas id="chart-radar"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Convergence -->
+  <div class="report-section" id="convergence-section" style="display:none;">
+    <h2 class="section-title">收敛过程 Convergence History</h2>
+    <div class="chart-row" id="convergence-charts"></div>
+  </div>
+
+  <!-- Strategy Table -->
+  <div class="report-section" id="table-section" style="display:none;">
+    <h2 class="section-title">策略详情表 Strategy Details</h2>
+    <div class="chart-box">
+      <table>
+        <thead><tr>
+          <th>策略 Strategy</th><th>接单 Assigned</th><th>分数 Score</th>
+          <th>耗时 Time</th><th>预热 Warm</th><th>状态 Status</th>
+        </tr></thead>
+        <tbody id="strat-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Assignment Sample -->
+  <div class="report-section" id="assign-section" style="display:none;">
+    <h2 class="section-title">分配详情（前 20 条）Assignment Sample</h2>
+    <div class="chart-box">
+      <table>
+        <thead><tr>
+          <th>#</th><th>任务 Task</th><th>骑手 Rider</th><th>分数 Score</th>
+        </tr></thead>
+        <tbody id="assign-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Decision Log -->
+  <div class="report-section">
+    <h2 class="section-title">决策日志 Decision Log</h2>
+    <div class="log-box" id="log-box">—</div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="report-footer">
+    <p>AutoSolver Agent v3.1 — TAOR Autonomous Architecture · 7 Engines</p>
+    <p>Generated automatically · 自动生成的求解分析报告</p>
+  </footer>
+</div>
+
+<script>
+Chart.defaults.color = '#A1A1AA';
+Chart.defaults.borderColor = 'rgba(63,63,70,0.5)';
+Chart.defaults.font.family = "'Inter', sans-serif";
+
+async function loadReport() {
+  try {
+    const res = await fetch('/api/report');
+    if (!res.ok) { location.href = '/?msg=no_result'; return; }
+    const r = await res.json();
+    render(r);
+  } catch (e) {
+    document.getElementById('loading').innerHTML =
+      '<p>⚠️ 无法加载报告数据，请先在仪表盘运行求解</p>' +
+      '<p style="margin-top:12px"><a href="/" style="color:#6366F1">← 返回仪表盘</a></p>';
+  }
+}
+
+function render(r) {
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('report').style.display = 'block';
+
+  // Meta
+  document.getElementById('rpt-subtitle').textContent =
+    `${r.solver} engine · ${r.n_tasks} tasks × ${r.n_riders} riders`;
+  document.getElementById('rpt-date').textContent = new Date().toLocaleDateString('zh-CN');
+  document.getElementById('rpt-time').textContent = r.wall + 's';
+  document.getElementById('rpt-scale').textContent = r.n_tasks + ' × ' + r.n_riders;
+
+  // Quality
+  const q = r.quality;
+  document.getElementById('quality-section').innerHTML = `
+    <div class="quality-badge grade-${q.grade}">
+      ${q.grade}
+      <span class="quality-sub">${q.total_score} 分</span>
+    </div>
+    <div class="quality-metrics">
+      <div class="qm-item"><div class="qm-value">${q.rate_score}%</div>接单率得分</div>
+      <div class="qm-item"><div class="qm-value">${q.gap_pct}%</div>最优性 Gap</div>
+      <div class="qm-item"><div class="qm-value">${q.gini}</div>负载 Gini</div>
+      <div class="qm-item"><div class="qm-value">${q.lower_bound}</div>理论下界</div>
+    </div>
+  `;
+
+  // Metrics
+  document.getElementById('metrics-row').innerHTML = `
+    <div class="m-card"><div class="m-label">接单数 Assigned</div>
+      <div class="m-value">${r.assigned}/${r.total}</div>
+      <div class="m-sub">${(r.rate*100).toFixed(1)}% 接单率</div></div>
+    <div class="m-card"><div class="m-label">总分 Total Score</div>
+      <div class="m-value">${r.score.toFixed(2)}</div>
+      <div class="m-sub">${r.avg.toFixed(4)} 平均分</div></div>
+    <div class="m-card"><div class="m-label">耗时 Solve Time</div>
+      <div class="m-value">${r.wall}s</div>
+      <div class="m-sub">${r.iteration} 策略 strategies</div></div>
+    <div class="m-card"><div class="m-label">评级 Quality</div>
+      <div class="m-value" style="color:${q.grade==='A'?'#10B981':q.grade==='B'?'#6366F1':q.grade==='C'?'#F59E0B':'#EF4444'}">${q.grade}</div>
+      <div class="m-sub">${q.total_score} / 100</div></div>
+  `;
+
+  // Constraints
+  const cHtml = r.valid
+    ? ['任务唯一性 Task Uniqueness', '骑手容量 Rider Capacity', '分数有效性 Score Validity']
+        .map(c => `<div class="constraint-item"><span class="check-icon">✅</span> ${c}</div>`).join('')
+    : r.violations.map(v => `<div class="constraint-item"><span class="check-icon">❌</span> ${v}</div>`).join('');
+  document.getElementById('constraints').innerHTML = cHtml;
+
+  // Pipeline
+  if (r.history && r.history.length > 0) {
+    document.getElementById('pipeline-section').style.display = 'block';
+    let pHtml = '';
+    r.history.forEach((h, i) => {
+      if (i > 0) pHtml += '<div class="p-arrow">→</div>';
+      const tags = [];
+      if (h.warm_started) tags.push('<span class="p-tag warm-tag">warm</span>');
+      if (h.is_best) tags.push('<span class="p-tag best-tag">★ BEST</span>');
+      pHtml += `<div class="p-node ${h.is_best?'best':''}">
+        <div class="p-name">${h.name}</div>
+        <div class="p-score">${h.score.toFixed(1)}</div>
+        <div style="font-size:0.75rem;color:var(--text3)">${h.time}s</div>
+        <div>${tags.join(' ')}</div>
+      </div>`;
+    });
+    document.getElementById('pipeline-row').innerHTML = pHtml;
+
+    // Charts
+    document.getElementById('charts-section').style.display = 'block';
+    renderBarChart(r.history);
+    renderRadarChart(r.history);
+
+    // Strategy table
+    document.getElementById('table-section').style.display = 'block';
+    const tbody = document.getElementById('strat-tbody');
+    tbody.innerHTML = r.history.map(h => `<tr>
+      <td style="font-weight:600;color:var(--text)">${h.name}</td>
+      <td>${h.assigned}</td><td>${h.score.toFixed(2)}</td>
+      <td style="font-family:'JetBrains Mono',monospace">${h.time}s</td>
+      <td class="${h.warm_started?'cell-warm':''}">${h.warm_started?'✓':'—'}</td>
+      <td class="${h.is_best?'cell-best':''}">${h.is_best?'★ Best':'—'}</td>
+    </tr>`).join('');
+  }
+
+  // Convergence
+  if (r.convergence && Object.keys(r.convergence).length > 0) {
+    document.getElementById('convergence-section').style.display = 'block';
+    const container = document.getElementById('convergence-charts');
+    let html = '';
+    for (const [name, data] of Object.entries(r.convergence)) {
+      if (data.length === 0) continue;
+      const cid = 'conv-' + name.replace(/\s/g, '_');
+      html += `<div class="chart-box"><div class="chart-label">${name} 收敛曲线 Convergence</div>
+        <div style="height:200px;"><canvas id="${cid}"></canvas></div></div>`;
+    }
+    container.innerHTML = html;
+    // Render after DOM update
+    setTimeout(() => {
+      for (const [name, data] of Object.entries(r.convergence)) {
+        if (data.length === 0) continue;
+        const cid = 'conv-' + name.replace(/\s/g, '_');
+        renderConvergenceChart(cid, data, name);
+      }
+    }, 100);
+  }
+
+  // Assignments sample
+  if (r.assignments && r.assignments.length > 0) {
+    document.getElementById('assign-section').style.display = 'block';
+    const tbody2 = document.getElementById('assign-tbody');
+    tbody2.innerHTML = r.assignments.slice(0, 20).map((a, i) =>
+      `<tr><td>${i+1}</td><td>${a.task_id}</td><td>${a.rider_id}</td>
+       <td>${a.score.toFixed(4)}</td></tr>`
+    ).join('');
+  }
+
+  // Log
+  document.getElementById('log-box').textContent = r.explanation || '—';
+}
+
+function renderBarChart(history) {
+  const best = Math.min(...history.map(h => h.score));
+  new Chart(document.getElementById('chart-bar'), {
+    type: 'bar',
+    data: {
+      labels: history.map(h => h.name),
+      datasets: [{ data: history.map(h => h.score),
+        backgroundColor: history.map(h => h.score===best?'#10B981':'#818CF8'),
+        borderRadius: 6, borderSkipped: false }]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { grid: { color: 'rgba(63,63,70,0.3)' } }, x: { grid: { display: false } } }
+    }
+  });
+}
+
+function renderRadarChart(history) {
+  const best = Math.min(...history.map(h => h.score));
+  const max = Math.max(...history.map(h => h.score));
+  const maxT = Math.max(...history.map(h => h.time));
+  const datasets = history.map((h, i) => {
+    const sq = max > best ? ((max-h.score)/(max-best))*100 : 100;
+    const sp = maxT > 0 ? ((maxT-h.time)/maxT)*100 : 100;
+    const hue = (i * 60) % 360;
+    return {
+      label: h.name,
+      data: [sq, sp, (h.assigned/(history[0]?.assigned||1))*100, h.warm_started?80:40, h.is_best?100:30],
+      borderColor: h.is_best ? '#10B981' : `hsla(${hue},70%,65%,0.8)`,
+      backgroundColor: h.is_best ? 'rgba(16,185,129,0.1)' : `hsla(${hue},70%,65%,0.1)`,
+      borderWidth: h.is_best ? 2.5 : 1.5, pointRadius: 3,
+    };
+  });
+  new Chart(document.getElementById('chart-radar'), {
+    type: 'radar',
+    data: { labels: ['分数 Score','速度 Speed','接单率 Rate','协同 Warm','最优 Best'], datasets },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { padding: 12, usePointStyle: true } } },
+      scales: { r: { beginAtZero: true, max: 100,
+        grid: { color: 'rgba(63,63,70,0.3)' }, angleLines: { color: 'rgba(63,63,70,0.3)' },
+        ticks: { display: false } } }
+    }
+  });
+}
+
+function renderConvergenceChart(canvasId, data, name) {
+  const ctx = document.getElementById(canvasId);
+  if (!ctx) return;
+  const M = 1e6;
+  // Convert objective back to readable score
+  const bestLine = data.map(d => d.best > -1e10 ? d.best + M * 100 : d.best);
+  const currentLine = data.map(d => d.current > -1e10 ? d.current + M * 100 : d.current);
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: data.map(d => d.iter),
+      datasets: [
+        { label: '最优分 Best', data: bestLine, borderColor: '#10B981',
+          borderWidth: 2, pointRadius: 0, fill: false, tension: 0.3 },
+        { label: '当前分 Current', data: currentLine, borderColor: '#818CF8',
+          borderWidth: 1, pointRadius: 0, fill: false, tension: 0.3, borderDash: [4,4] },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { padding: 12, usePointStyle: true } } },
+      scales: {
+        y: { grid: { color: 'rgba(63,63,70,0.3)' } },
+        x: { display: false }
+      }
+    }
+  });
+}
+
+loadReport();
+</script>
+</body>
+</html>

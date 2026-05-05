@@ -17,6 +17,7 @@ sys.path.insert(0, PROJECT_ROOT)
 from core.solution import Solution
 from loader.data_loader import DataLoader
 from solvers.greedy_solver import GreedySolver
+from solvers.adaptive_greedy_solver import AdaptiveGreedySolver
 from solvers.ilp_solver import ILPSolver
 from solvers.hungarian_solver import HungarianSolver
 from solvers.heuristic_solver import HeuristicSolver
@@ -32,6 +33,7 @@ def _make_agent(tl):
 
 SOLVERS = {
     "greedy": lambda tl: GreedySolver(time_limit=tl),
+    "adaptive_greedy": lambda tl: AdaptiveGreedySolver(time_limit=tl),
     "ilp": lambda tl: ILPSolver(time_limit=tl),
     "hungarian": lambda tl: HungarianSolver(time_limit=tl),
     "heuristic": lambda tl: HeuristicSolver(time_limit=tl),

@@ -28,9 +28,13 @@
   "local_search": {
     "max_no_improve": 100
   },
-  "llm": {
-    "max_scale": 10,
-    "enabled": false
+  "deepseek": {
+    "enabled": true,
+    "api_key": "your-deepseek-api-key-here",
+    "base_url": "https://api.deepseek.com",
+    "model": "deepseek-chat",
+    "temperature": 0.1,
+    "timeout": 30
   },
   "mock": {
     "small": {"tasks": 20, "riders": 5},

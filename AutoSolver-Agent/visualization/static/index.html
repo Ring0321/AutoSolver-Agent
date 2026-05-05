@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoSolver Agent — 智能订单分配求解平台</title>
+  <meta name="description" content="Intelligent Order Assignment System with TAOR Autonomous Architecture · 7 Solver Engines">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+
+  <!-- CSS Modules -->
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <link rel="stylesheet" href="/static/css/layout.css">
+  <link rel="stylesheet" href="/static/css/animations.css">
+</head>
+<body>
+
+  <!-- ═══ Toast Container ═══ -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ═══ Sidebar TOC Navigation ═══ -->
+  <nav id="sidebar-toc" class="sidebar-toc">
+    <div class="sidebar-toc-header">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <span>导航</span>
+    </div>
+    <ul class="sidebar-toc-list">
+      <li><a href="#" class="toc-item active" data-target="hero-section" onclick="App.scrollToSection('hero-section',event)">
+        <span class="toc-icon">🏠</span><span class="toc-label">首页</span>
+      </a></li>
+      <li><a href="#" class="toc-item" data-target="upload-zone" onclick="App.scrollToSection('upload-zone',event)">
+        <span class="toc-icon">📤</span><span class="toc-label">数据上传</span>
+      </a></li>
+      <li><a href="#" class="toc-item" data-target="nlp-section" onclick="App.scrollToSection('nlp-section',event)">
+        <span class="toc-icon">🤖</span><span class="toc-label">AI 智能解析</span>
+      </a></li>
+      <li><a href="#" class="toc-item" data-target="control-section" onclick="App.scrollToSection('control-section',event)">
+        <span class="toc-icon">🎛️</span><span class="toc-label">求解控制</span>
+      </a></li>
+      <li class="toc-divider"><span>结果区域</span></li>
+      <li><a href="#" class="toc-item" data-target="results-area" onclick="App.scrollToSection('results-area',event)">
+        <span class="toc-icon">📊</span><span class="toc-label">结果概览</span>
+      </a></li>
+      <li><a href="#" class="toc-item" data-target="pipeline-section" onclick="App.scrollToSection('pipeline-section',event)">
+        <span class="toc-icon">⚙️</span><span class="toc-label">求解管线</span>
+      </a></li>
+      <li><a href="#" class="toc-item" data-target="charts-section" onclick="App.scrollToSection('charts-section',event)">
+        <span class="toc-icon">📈</span><span class="toc-label">策略分析</span>
+      </a></li>
+      <li><a href="#" class="toc-item" data-target="convergence-section" onclick="App.scrollToSection('convergence-section',event)">
+        <span class="toc-icon">📉</span><span class="toc-label">收敛过程</span>
+      </a></li>
+      <li><a href="#" class="toc-item" data-target="heatmap-section" onclick="App.scrollToSection('heatmap-section',event)">
+        <span class="toc-icon">🗺️</span><span class="toc-label">热力图</span>
+      </a></li>
+      <li><a href="#" class="toc-item" data-target="decision-section" onclick="App.scrollToSection('decision-section',event)">
+        <span class="toc-icon">🧠</span><span class="toc-label">决策过程</span>
+      </a></li>
+      <li><a href="#" class="toc-item" data-target="experiment-section" onclick="App.scrollToSection('experiment-section',event)">
+        <span class="toc-icon">🧪</span><span class="toc-label">实验记录</span>
+      </a></li>
+      <li><a href="#" class="toc-item" data-target="narrative-section" onclick="App.scrollToSection('narrative-section',event)">
+        <span class="toc-icon">📝</span><span class="toc-label">决策总结</span>
+      </a></li>
+      <li><a href="#" class="toc-item" data-target="ai-report-section" onclick="App.scrollToSection('ai-report-section',event)">
+        <span class="toc-icon">✨</span><span class="toc-label">AI 分析报告</span>
+      </a></li>
+      <li><a href="#" class="toc-item" data-target="log-section" onclick="App.scrollToSection('log-section',event)">
+        <span class="toc-icon">📋</span><span class="toc-label">决策日志</span>
+      </a></li>
+    </ul>
+  </nav>
+
+  <!-- ═══ NavBar ═══ -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <img src="/static/img/logo-icon.png" alt="AutoSolver Agent" class="navbar-logo-img">
+      <span>AutoSolver Agent</span>
+      <span class="navbar-version">v3.1</span>
+    </div>
+    <div class="navbar-status">
+      <span class="status-dot"></span>
+      <span id="health-status">检测中 Checking...</span>
+    </div>
+  </nav>
+
+  <!-- ═══ Hero — Cinematic Landing ═══ -->
+  <header class="hero" id="hero-section">
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      TAOR Autonomous Architecture
+    </div>
+    <img src="/static/img/logo-icon.png" alt="AutoSolver Agent Logo" class="hero-logo">
+    <h1 class="hero-title">
+      <span class="text-gradient">智能订单分配求解平台</span>
+    </h1>
+    <p class="hero-subtitle">
+      Intelligent Order Assignment with TAOR Autonomous Architecture
+    </p>
+    <div class="hero-features">
+      <div class="hero-chip">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10"/></svg>
+        七大求解引擎
+      </div>
+      <div class="hero-chip">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        链式协同优化
+      </div>
+      <div class="hero-chip">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        自适应策略调度
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══ Workspace — Upload + Controls Unified ═══ -->
+  <div class="container">
+    <div class="workspace-card">
+
+      <!-- Upload Row -->
+      <div class="workspace-upload" id="upload-zone"
+           ondragover="event.preventDefault();this.classList.add('drag-over')"
+           ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event)">
+        <div class="upload-row">
+          <div class="upload-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--honey-600)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <div class="upload-info">
+            <div class="upload-text">拖拽 CSV 上传数据 · Drop CSV files</div>
+            <div class="upload-hint">scores.csv（必选）+ riders.csv（可选）</div>
+          </div>
+          <input type="file" id="upload-input" accept=".csv" multiple style="display:none" onchange="handleFileSelect(event)">
+          <button class="btn-upload-browse" onclick="event.stopPropagation();document.getElementById('upload-input').click()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            选择文件
+          </button>
+        </div>
+        <div id="upload-status" class="upload-status"></div>
+      </div>
+
+      <!-- Separator -->
+      <div class="workspace-divider"></div>
+
+      <!-- AI NLP Input Panel — Premium Big-Tech Style -->
+      <div class="nlp-panel" id="nlp-section">
+        <!-- Header Bar -->
+        <div class="nlp-header">
+          <div class="nlp-header-left">
+            <div class="nlp-avatar">
+              <div class="nlp-avatar-ring"></div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1.27a7 7 0 0 1-12.46 0H6a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"/>
+                <circle cx="9" cy="15" r="1"/><circle cx="15" cy="15" r="1"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="nlp-title">AI 智能解析 <span class="nlp-model-tag">DeepSeek</span></h3>
+              <p class="nlp-subtitle">用自然语言描述需求 → 自动转换为专业求解参数</p>
+            </div>
+          </div>
+          <div class="nlp-status-pill" id="nlp-status-pill">
+            <span class="nlp-status-dot"></span>就绪 Ready
+          </div>
+        </div>
+
+        <!-- Quick Prompt Chips -->
+        <div class="nlp-chips">
+          <button class="nlp-chip" onclick="App.quickNLP(this)" data-prompt="100个订单分配给20个骑手">📦 中等规模测试</button>
+          <button class="nlp-chip" onclick="App.quickNLP(this)" data-prompt="500个任务50个骑手，用遗传算法求解">🧬 大规模GA求解</button>
+          <button class="nlp-chip" onclick="App.quickNLP(this)" data-prompt="用所有引擎对比一下中等规模数据">⚡ 全引擎对比</button>
+          <button class="nlp-chip" onclick="App.quickNLP(this)" data-prompt="200个订单25个骑手，均衡分配，模拟退火">🎯 均衡分配SA</button>
+        </div>
+
+        <!-- Input Area -->
+        <div class="nlp-composer">
+          <textarea id="nlp-input" class="nlp-textarea" rows="1"
+                    placeholder="描述你的分配需求…例如: 帮我安排200个外卖订单给30个骑手，每人最多8单"
+                    oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px';document.getElementById('nlp-charcount').textContent=this.value.length"></textarea>
+          <div class="nlp-composer-bar">
+            <span class="nlp-charcount"><span id="nlp-charcount">0</span> 字符</span>
+            <button id="btn-nlp-parse" class="btn-nlp-send" onclick="App.parseNLP()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Result Card -->
+        <div id="nlp-result" class="nlp-result" style="display:none;">
+          <div class="nlp-result-head">
+            <div class="nlp-result-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              <span class="nlp-result-title">解析完成</span>
+            </div>
+            <span id="nlp-confidence" class="nlp-confidence-badge"></span>
+          </div>
+          <div id="nlp-params-grid" class="nlp-params-grid"></div>
+          <div class="nlp-actions">
+            <button class="btn-nlp-secondary" onclick="App.fillFromNLP()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              填入参数
+            </button>
+            <button class="btn-nlp-primary" onclick="App.solveFromNLP()">
+              🚀 直接求解
+            </button>
+          </div>
+        </div>
+        <div id="nlp-error" class="nlp-error" style="display:none;"></div>
+      </div>
+
+      <!-- Separator -->
+      <div class="workspace-divider"></div>
+
+      <!-- Control Grid -->
+      <div class="control-grid" id="control-section">
+
+        <!-- Card: Data Scale -->
+        <div class="ctrl-card">
+          <div class="ctrl-card-header">
+            <div class="ctrl-card-icon" style="--icon-color: var(--honey-500)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            </div>
+            <label class="ctrl-card-label" for="sel-scale">数据规模</label>
+          </div>
+          <select id="sel-scale" class="control-select" onchange="App.onScaleChange()">
+            <option value="small">Small — 20 任务 × 5 骑手</option>
+            <option value="medium" selected>Medium — 100 任务 × 20 骑手</option>
+            <option value="large">Large — 500 任务 × 50 骑手</option>
+            <option value="custom">⚙️ Custom — 自定义规模</option>
+          </select>
+        </div>
+
+        <!-- Card: Custom Scale Inputs (hidden by default) -->
+        <div class="ctrl-card ctrl-card-highlight" id="custom-scale-group" style="display:none;">
+          <div class="ctrl-card-header">
+            <div class="ctrl-card-icon" style="--icon-color: var(--honey-600)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </div>
+            <span class="ctrl-card-label" style="color:var(--honey-600)">自定义参数</span>
+          </div>
+          <div class="custom-scale-inputs">
+            <div class="custom-input-row">
+              <div class="custom-field">
+                <label class="custom-label" for="inp-tasks">任务数</label>
+                <input type="number" id="inp-tasks" class="control-input" value="50" min="5" max="2000" step="1">
+              </div>
+              <span class="custom-separator">×</span>
+              <div class="custom-field">
+                <label class="custom-label" for="inp-riders">骑手数</label>
+                <input type="number" id="inp-riders" class="control-input" value="10" min="2" max="200" step="1">
+              </div>
+            </div>
+            <div class="custom-input-row" style="margin-top:8px;">
+              <div class="custom-field" style="flex:1;">
+                <label class="custom-label" for="inp-sparsity">稀疏度 <span id="sparsity-val" style="color:var(--honey-500)">10%</span></label>
+                <input type="range" id="inp-sparsity" class="control-range" value="10" min="0" max="50" step="1"
+                       oninput="document.getElementById('sparsity-val').textContent=this.value+'%'">
+              </div>
+            </div>
+            <button id="btn-gen-custom" class="btn-generate-custom" onclick="App.generateCustomData()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+              生成数据 Generate
+            </button>
+            <div id="custom-status" class="custom-status"></div>
+          </div>
+        </div>
+
+        <!-- Card: Mode -->
+        <div class="ctrl-card">
+          <div class="ctrl-card-header">
+            <div class="ctrl-card-icon" style="--icon-color: var(--emerald-500)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+            </div>
+            <label class="ctrl-card-label" for="sel-mode">运行模式</label>
+          </div>
+          <select id="sel-mode" class="control-select" onchange="App.onModeChange()">
+            <option value="agent" selected>🤖 Agent 自主决策</option>
+            <option value="manual">🔧 手动指定策略</option>
+          </select>
+        </div>
+
+        <!-- Card: Agent Hint / Manual Solver -->
+        <div class="ctrl-card ctrl-card-highlight" id="mode-hint-agent">
+          <div class="ctrl-card-header">
+            <div class="ctrl-card-icon" style="--icon-color: var(--honey-500)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4c0 1.95-1.4 3.58-3.25 3.93L12 22"/><path d="M12 2a4 4 0 0 0-4 4c0 1.95 1.4 3.58 3.25 3.93"/></svg>
+            </div>
+            <span class="ctrl-card-label" style="color:var(--emerald-600)">Agent 智能体模式</span>
+          </div>
+          <div class="ctrl-hint-text">
+            TAOR 循环自动分析问题特征<br>自主探索 7 引擎 · 评估 · 迭代最优策略
+          </div>
+        </div>
+
+        <div class="ctrl-card" id="manual-solver-group" style="display:none;">
+          <div class="ctrl-card-header">
+            <div class="ctrl-card-icon" style="--icon-color: var(--honey-600)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            </div>
+            <label class="ctrl-card-label" for="sel-solver">选择算法</label>
+          </div>
+          <select id="sel-solver" class="control-select">
+            <optgroup label="── 构造型 Constructive ──">
+              <option value="adaptive_greedy">Adaptive Greedy 自适应贪心</option>
+              <option value="greedy">Greedy 基础贪心</option>
+            </optgroup>
+            <optgroup label="── 精确型 Exact ──">
+              <option value="ilp">ILP 整数线性规划</option>
+              <option value="hungarian">Hungarian 匈牙利算法</option>
+            </optgroup>
+            <optgroup label="── 启发式 Metaheuristic ──">
+              <option value="heuristic">SA 模拟退火</option>
+              <option value="local_search">Local Search 局部搜索</option>
+              <option value="genetic">GA 遗传算法 (岛屿模型)</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <!-- Card: Time Limit -->
+        <div class="ctrl-card">
+          <div class="ctrl-card-header">
+            <div class="ctrl-card-icon" style="--icon-color: var(--stone-400)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <label class="ctrl-card-label" for="inp-time">时间限制</label>
+          </div>
+          <div class="time-input-wrap">
+            <input type="number" id="inp-time" class="control-input" value="10" min="1" max="60" step="1">
+            <span class="time-unit">秒</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Action Buttons Bar -->
+      <div class="workspace-actions">
+        <button id="btn-solve" class="btn btn-primary btn-lg">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          开始求解 Run Solver
+        </button>
+
+        <button id="btn-compare" class="btn btn-secondary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          全策略对比
+        </button>
+
+        <button id="btn-report" class="btn btn-glass-accent" style="display:none;" onclick="window.open('/report','_blank')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          分析报告
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══ Loading Overlay ═══ -->
+  <div class="container">
+    <div id="progress-overlay" class="progress-overlay">
+      <div class="progress-ring">
+        <svg width="100" height="100" viewBox="0 0 100 100">
+          <circle class="progress-ring-bg" cx="50" cy="50" r="44"/>
+          <circle id="progress-ring-fill" class="progress-ring-fill" cx="50" cy="50" r="44"
+                  stroke-dasharray="276.46" stroke-dashoffset="0"/>
+        </svg>
+        <div class="progress-text" id="progress-countdown">10.0s</div>
+      </div>
+      <div class="progress-label">求解进行中 Solving...</div>
+      <div class="progress-stage" id="progress-stage-text">初始化 Initializing...</div>
+    </div>
+  </div>
+
+  <!-- ═══ Results Area ═══ -->
+  <div id="results-area" class="results-area">
+    <div class="container">
+
+      <!-- Quality Badge + Constraint -->
+      <div style="text-align: center; margin-bottom: var(--space-8);">
+        <div id="quality-badge" class="quality-badge-inline" style="display:none;"></div>
+        <div style="margin-top: 8px;">
+          <span id="constraint-badge" class="badge badge-success">
+            <span class="badge-dot"></span> 等待求解 Awaiting solve
+          </span>
+        </div>
+      </div>
+
+      <!-- Metric Cards -->
+      <div class="metrics-grid">
+        <div class="metric-card" id="metric-assigned">
+          <div class="metric-label">接单数 Assigned</div>
+          <div class="metric-value">—</div>
+          <div class="metric-sub">—</div>
+        </div>
+        <div class="metric-card" id="metric-score">
+          <div class="metric-label">总分 Total Score</div>
+          <div class="metric-value">—</div>
+          <div class="metric-sub">—</div>
+        </div>
+        <div class="metric-card" id="metric-time">
+          <div class="metric-label">耗时 Solve Time</div>
+          <div class="metric-value">—</div>
+          <div class="metric-sub">—</div>
+        </div>
+        <div class="metric-card" id="metric-winner">
+          <div class="metric-label">评级 Quality</div>
+          <div class="metric-value">—</div>
+          <div class="metric-sub">—</div>
+        </div>
+      </div>
+
+      <!-- Pipeline Flow -->
+      <div id="pipeline-section" class="section" style="display:none;">
+        <div class="section-heading">Pipeline 求解管线 Solver Pipeline</div>
+        <div id="pipeline-track" class="pipeline-track"></div>
+      </div>
+
+      <!-- Charts -->
+      <div id="charts-section" class="section" style="display:none;">
+        <div class="section-heading">策略分析 Strategy Analytics</div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-title">策略分数对比 Score Comparison</div>
+            <div style="height: 280px;"><canvas id="chart-strategy"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">多维评估雷达 Radar Evaluation</div>
+            <div style="height: 280px;"><canvas id="chart-radar"></canvas></div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-title">分数演化曲线 Score Evolution</div>
+            <div style="height: 280px;"><canvas id="chart-evolution"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">骑手负载分布 Rider Load Distribution</div>
+            <div style="height: 280px;"><canvas id="chart-rider"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Convergence Charts -->
+      <div id="convergence-section" class="section" style="display:none;">
+        <div class="section-heading">收敛过程 Convergence History</div>
+        <div class="charts-grid" id="convergence-charts"></div>
+      </div>
+
+      <!-- Heatmap -->
+      <div id="heatmap-section" class="section" style="display:none;">
+        <div class="section-heading">分数矩阵热力图 Score Matrix Heatmap</div>
+        <div class="chart-card" style="overflow-x:auto;">
+          <canvas id="chart-heatmap"></canvas>
+        </div>
+      </div>
+
+      <!-- Strategy Detail Table -->
+      <div id="strategy-section" class="section">
+        <div class="section-heading">策略详情 Strategy Details</div>
+        <div class="chart-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>策略 Strategy</th>
+                <th>接单 Assigned</th>
+                <th>总分 Score</th>
+                <th>耗时 Time</th>
+                <th>预热 Warm-Start</th>
+                <th>状态 Status</th>
+              </tr>
+            </thead>
+            <tbody id="strategy-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAOR Agent Decision Timeline -->
+      <div id="decision-section" class="section" style="display:none;">
+        <div class="section-heading">🧠 Agent 自主决策过程 TAOR Decision Timeline</div>
+        <div class="chart-card">
+          <div id="decision-timeline" class="decision-timeline">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Experiment Log Table -->
+      <div id="experiment-section" class="section" style="display:none;">
+        <div class="section-heading">📊 实验记录 Experiment Log</div>
+        <div class="chart-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>轮次 Round</th>
+                <th>策略 Strategy</th>
+                <th>类型 Type</th>
+                <th>接单 Assigned</th>
+                <th>分数 Score</th>
+                <th>改进 Δ</th>
+                <th>耗时 Time</th>
+                <th>结果 Result</th>
+              </tr>
+            </thead>
+            <tbody id="experiment-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Agent Narrative Summary -->
+      <div id="narrative-section" class="section" style="display:none;">
+        <div class="section-heading">🧠 Agent 决策总结 Decision Summary</div>
+        <div id="narrative-content" class="narrative-viewer"></div>
+      </div>
+
+      <!-- AI Deep Analysis Report -->
+      <div id="ai-report-section" class="section" style="display:none;">
+        <div class="ai-report-card">
+          <!-- Header -->
+          <div class="ai-report-header">
+            <div class="ai-report-header-left">
+              <div class="ai-report-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/>
+                  <line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="ai-report-title">AI 深度分析报告 <span class="ai-report-tag">DeepSeek</span></h3>
+                <p class="ai-report-subtitle">基于求解数据生成专业级分析报告</p>
+              </div>
+            </div>
+            <button id="btn-gen-report" class="btn-gen-report" onclick="App.generateReport()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1.27a7 7 0 0 1-12.46 0H6a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"/>
+              </svg>
+              生成报告
+            </button>
+          </div>
+
+          <!-- Section Tabs -->
+          <div class="ai-report-tabs" id="ai-report-tabs" style="display:none;">
+            <button class="ai-tab active" data-section="all">📄 全文</button>
+            <button class="ai-tab" data-section="overview">📋 概述</button>
+            <button class="ai-tab" data-section="process">🔍 过程</button>
+            <button class="ai-tab" data-section="quality">📊 质量</button>
+            <button class="ai-tab" data-section="performance">⚡ 性能</button>
+            <button class="ai-tab" data-section="suggestions">💡 建议</button>
+          </div>
+
+          <!-- Loading State -->
+          <div id="ai-report-loading" class="ai-report-loading" style="display:none;">
+            <div class="ai-report-skeleton">
+              <div class="skeleton-line w80"></div>
+              <div class="skeleton-line w60"></div>
+              <div class="skeleton-line w90"></div>
+              <div class="skeleton-line w45"></div>
+              <div class="skeleton-line w70"></div>
+            </div>
+            <p class="ai-report-loading-text">
+              <span class="loading-dots">AI 正在深度分析求解数据</span>
+            </p>
+          </div>
+
+          <!-- Report Content -->
+          <div id="ai-report-content" class="ai-report-content" style="display:none;"></div>
+
+          <!-- Footer Actions -->
+          <div id="ai-report-footer" class="ai-report-footer" style="display:none;">
+            <div class="ai-report-meta">
+              <span id="ai-report-time"></span>
+              <span id="ai-report-tokens"></span>
+            </div>
+            <div class="ai-report-actions">
+              <button class="btn-report-action" onclick="App.copyReport()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                复制
+              </button>
+              <button class="btn-report-action" onclick="App.generateReport()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                重新生成
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Decision Log -->
+      <div class="section" id="log-section">
+        <div class="section-heading">决策日志 Agent Decision Log</div>
+        <div id="log-content" class="log-viewer">等待求解... Awaiting solve results...</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══ Footer ═══ -->
+  <footer class="footer">
+    <p>AutoSolver Agent v3.1 — TAOR Autonomous Architecture · 7 Engines</p>
+    <p style="margin-top: var(--space-2);">
+      Think-Act-Observe-Reflect · 自主策略探索 · 自适应迭代优化
+    </p>
+  </footer>
+
+  <!-- JS Modules -->
+  <script src="/static/js/utils.js"></script>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/pipeline.js"></script>
+  <script src="/static/js/charts.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
